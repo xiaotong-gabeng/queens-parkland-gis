@@ -1,0 +1,18 @@
+{
+  "name": "LION",
+  "copyrightText": "Department of City Planning",
+  "editingInfo": {
+    "lastEditDate": 1787338583319,
+    "schemaLastEditDate": 1787338583319,
+    "dataLastEditDate": 1787338583319
+  },
+  "url": "https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/ArcGIS/rest/services/LION/FeatureServer/0",
+  "query": {
+    "where": "(FeatureTyp IN ('0','W') OR TrafDir='P') AND (NonPed IS NULL OR NonPed<>'V') AND RB_Layer IN ('B','R')",
+    "geometry": "-73.993,40.52,-73.685,40.825",
+    "geometryType": "esriGeometryEnvelope",
+    "spatialRel": "esriSpatialRelIntersects",
+    "inSR": "4326"
+  },
+  "feature_count": 102989
+}

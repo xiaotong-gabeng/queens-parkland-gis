@@ -33,3 +33,40 @@ Both layers were retrieved on 2026-11-22. The repository includes geometry and o
 
 - `data/parks.geojson` contains all 2,202 features from the [NYC Parks ArcGIS property layer](https://services1.arcgis.com/8cuieNI8NbqQZQVJ/ArcGIS/rest/services/NYC_Parks_Properties_view/FeatureServer/0). The service reports a feature edit date of 2024-08-13. The ArcGIS layer is the snapshot used here. The [NYC Open Data catalog](https://data.cityofnewyork.us/Recreation/Parks-Properties/enfh-gkve) also lists a Parks Properties dataset.
 - `data/neighborhoods.geojson` contains all 82 Queens features from the [New York City Department of City Planning 2020 NTA layer](https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/ArcGIS/rest/services/NYC_Neighborhood_Tabulation_Areas_2020/FeatureServer/0). The service reports a feature edit date of 2026-08-21. The [2020 NTA metadata](https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/nynta2020_metadata.pdf) defines residential and special area types.
+
+## Walking access to park boundaries
+
+The extension uses the Department of City Planning's **LION street network** and populated 2020 Census block points to estimate shortest walking distances under two access-point scenarios. The published park polygons identify property boundaries. Exact gate coordinates and opening status were unavailable for this analysis, so both scenarios use modeled access points.
+
+![Comparison of population-weighted walking distances by residential NTA under two park access scenarios](results/queens_park_walkability.png)
+
+| Scenario | Access candidates in the network extract | Population-weighted median | Modeled distance ≤800 m among routed population |
+| --- | ---: | ---: | ---: |
+| Path crossings | 404 | 1,965 m | 12.4% |
+| Path crossings + frontage | 27,813 | 410 m | 92.7% |
+
+The analysis assigned **11,752 populated Census blocks** to **59 residential NTAs**. In both scenarios, a route was available for block points representing **98.4%** of the population assigned to those NTAs. NTA summaries with routing coverage below 90% are hatched in the map. The large difference between scenarios shows how strongly the estimates depend on where people are assumed to enter. Neither percentage is a measurement of actual park access for Queens residents.
+
+### How the model works
+
+1. Build a two-way graph from published street and pedestrian segments. Use LION node IDs and elevation-level codes for connectivity, and measured line length in EPSG:32618 for edge weights. The service query excludes vehicle-only segments. The analysis excludes private-street features and segments without usable endpoint IDs.
+2. Use intersections between mapped pedestrian paths and the union of NYC Parks properties. For the expanded scenario, sample the exterior of park components of at least 810 square meters every 25 m. Keep samples within 30 m of a filtered street or path and include the connector length in the route.
+3. Assign 2020 Census internal block points to residential NTAs. Attach each point to its nearest network segment within 100 m. Include the length of this attachment. Use multi-source Dijkstra routing from all candidates. If an origin and a candidate lie on the same segment, compare the direct along-segment distance as well.
+4. Weight each block point by its published Census population. Report block counts, routing coverage, weighted median distance, and shares within 400 m or 800 m among the routed population. Use the bundled network window, which includes neighboring city territory where available.
+
+Candidate points can be on fenced or restricted boundaries. The frontage assumptions exclude small park components from perimeter sampling and treat the selected connections as usable. LION centerlines approximate pedestrian travel and omit some paths and crossing restrictions. Census internal points approximate block locations. Distances do not measure travel times, individual experiences, entrance availability, or access beyond the network extract. NYC Parks uses its own data and methods for official assessments.
+
+### Reproduce and inspect
+
+Install the existing project dependencies, then run these commands from the repository root. The inputs are bundled.
+
+```sh
+python analyze_walkability.py
+python -m unittest -v test_walkability
+```
+
+- [NTA results](results/queens_park_walkability.csv) include the original park-area share and estimates for both scenarios.
+- [Block routing results](results/queens_block_walk_distances.csv) record the origin attachment and walking distances. Blank distances indicate unrouted blocks.
+- [Modeled access points](results/queens_area_modeled_access_points.csv) list coordinates and connector lengths, including the edge of the study area.
+- [LION source snapshot metadata](data/lion_walk_network_source.json) records the query and source version from the [NYC Department of City Planning LION service](https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/ArcGIS/rest/services/LION/FeatureServer/0).
+- [ArcGIS 2020 Census redistricting mirror](https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/New_York_Census_2020_Redistricting_Blocks/FeatureServer) supplies the Census Bureau block IDs, internal coordinates, and P.L. 94-171 population counts. The 11,789 populated Queens County blocks in the bundled snapshot sum to 2,405,464 people. The residential-NTAs analysis covers a subset.
