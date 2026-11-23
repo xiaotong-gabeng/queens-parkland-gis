@@ -1,0 +1,7 @@
+park,scenario,origin_blocks,paired_blocks,paired_population,nearby_candidates,documented_connector_m,documented_median_m,modeled_median_m,median_paired_model_minus_documented_m
+Queens Botanical Garden,path,88,85,45121,1,19.2,945.1,805.5,-165.2
+Queens Botanical Garden,path_plus_frontage,88,85,45121,22,19.2,945.1,694.3,-300.7
+Socrates Sculpture Park,path,65,0,0,0,20.0,,,
+Socrates Sculpture Park,path_plus_frontage,65,63,20273,3,20.0,877.5,815.4,-97.9
+Flushing Meadows Corona Park,path,75,0,0,0,0.0,,,
+Flushing Meadows Corona Park,path_plus_frontage,75,75,34558,12,0.0,755.5,628.1,-115.6
