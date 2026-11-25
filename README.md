@@ -78,3 +78,13 @@ Public visitor directions identify the Main Street entrance at Queens Botanical 
 Run `python audit_park_approaches.py` to regenerate the [audit table](results/park_approach_audit.csv). For each site it samples Census block points within 800 m in a straight line, and compares network travel to the documented approach with travel to the nearest modeled candidate within 150 m of that approach. Both distances use the same paired blocks and Census weights. Nearby modeled points can serve different properties. A blank means that the scenario did not produce paired routes.
 
 The path-only scenario found a nearby candidate at one of the three sites. The path-plus-frontage scenario found candidates at all three. The median paired difference (modeled minus documented) in that expanded scenario was about -301 m for Queens Botanical Garden, -98 m for Socrates Sculpture Park, and -116 m for Flushing Meadows Corona Park. This is a targeted sensitivity check for three approaches. It provides no estimate of borough-wide model error, gate status, or access to other entrances.
+
+## Park area and modeled walking distance
+
+![Scatterplots relating neighborhood park-property share to median walking distance under the two scenarios](results/queens_park_area_vs_access.png)
+
+Across the 59 residential NTAs, the Spearman rank correlation between park-property share and population-weighted median walking distance was **+0.03** for path crossings and **−0.49** with frontage included. Restricting the calculation to the 55 NTAs with at least 90% of their assigned population routed in both scenarios gives **+0.11** and **−0.44**, respectively. Each NTA has equal weight in these correlations. The two scenarios model access points differently, and the resulting correlations describe those assumptions alongside the geography.
+
+Springfield Gardens (South)-Brookville illustrates the difference. NYC Parks property occupies 22.57% of its NTA, while its modeled median walking distance is 7.14 km using path crossings and 0.34 km after adding frontage candidates. The routing model can reach parks beyond NTA boundaries, and candidate availability can strongly affect the comparison.
+
+Run `python compare_park_area_and_access.py` to regenerate the figure and print both correlations for each scenario from the bundled NTA results table.
